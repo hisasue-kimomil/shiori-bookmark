@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>きもちのしおり　データベースに残す・カレンダーで見る（G's 課題7）</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- 見出し -->
+    <header class="hd">
+      <img src="img/head_boy.webp" alt="">
+      <img src="img/head_girl.webp" alt="">
+      <div>
+        <h1>きもちのしおり</h1>
+        <p>データベースに残す・カレンダーで見る　G's 課題7</p>
+      </div>
+    </header>
+
+    <!-- ① 都道府県を選ぶ（はじめて開いたとき・変えるとき） -->
+    <section id="regionView" hidden>
+      <p class="lead">都道府県をえらんでください。</p>
+      <div id="regions" class="regions"></div>
+      <p class="small">選んだ都道府県は、この端末に覚えておきます。あとで変えられます。</p>
+    </section>
+
+    <!-- ② 森の画面 -->
+    <section id="forestView" hidden>
+
+      <!-- 空：背景を今の空の色にする -->
+      <div class="sky" id="sky">
+        <div class="skyText">
+          <span id="skyDate"></span>
+          <span id="skyLine">空を見ています…</span>
+        </div>
+        <button type="button" class="change" id="changeRegion">都道府県を変える</button>
+        <svg class="forest" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 90 L0 62 L18 40 L34 62 L46 30 L62 58 L78 36 L94 62 L108 44 L124 66 L140 26 L158 60 L172 42 L188 64 L204 34 L222 62 L238 46 L254 66 L270 30 L288 60 L302 40 L318 64 L334 36 L352 62 L368 44 L384 64 L400 50 L400 90 Z" />
+          <path class="near" d="M0 90 L0 74 L22 56 L40 76 L60 52 L80 78 L104 60 L126 80 L150 58 L170 80 L196 62 L218 82 L244 56 L266 80 L292 60 L314 82 L338 58 L360 80 L382 64 L400 78 L400 90 Z" />
+        </svg>
+        <!-- 森にいる toitoi。預けたしおりを受け取る -->
+        <picture>
+          <source id="toitoiMotion" media="(prefers-reduced-motion: no-preference)" srcset="img/toitoi_nod.webp">
+          <img class="toitoi" id="toitoi" src="img/face_unazuku.webp" alt="森の toitoi">
+        </picture>
+      </div>
+
+      <!-- 気持ちを8つずつ選ぶ（向かい合うものが反対どうし）。［ほかのきもち］で次の8つ、全5組・40 -->
+      <h2>いまのきもち</h2>
+      <div class="wheel" id="wheel">
+        <div class="center" id="center">
+          <span id="centerWord">えらんでください</span>
+        </div>
+      </div>
+      <p class="more">
+        <button type="button" id="backFeelings" hidden>もとにもどる</button>
+        <button type="button" id="moreFeelings">ほかのきもち</button>
+        <span class="pageNo" id="pageNo"></span>
+      </p>
+
+      <h2>しおりの色</h2>
+      <p class="small">色の系統をえらび、その中から1〜3色えらべます。もう一度押すと外れます。</p>
+      <div class="wheel color-wheel color-families" id="colorFamilies" role="group" aria-label="色の系統">
+        <div class="center" id="familyCenter" aria-live="polite">色の系統</div>
+      </div>
+      <div class="wheel color-wheel palette" id="palette" role="group" aria-label="伝統色" hidden>
+        <div class="center" id="paletteCenter" aria-live="polite">1〜3色えらべます</div>
+      </div>
+
+      <div class="preview">
+        <div class="shiori big" id="previewShiori" aria-hidden="true"></div>
+        <div class="previewText">
+          <p class="small">しおりの見本</p>
+          <p id="previewLine"></p>
+        </div>
+      </div>
+
+      <!-- ひとこと（書かなくてもよい） -->
+      <div class="inp">
+        <textarea id="hitokoto" placeholder="ひとこと（書かなくても預けられます）" aria-label="ひとこと" aria-describedby="noteLimit"></textarea>
+        <button type="button" id="deposit" disabled>預ける</button>
+      </div>
+      <p class="small" id="noteLimit">ひとことは40字までです。</p>
+      <p class="error" id="saveError" role="alert" hidden></p>
+
+      <!-- 預けたしおり：日付を選び、その日のしおりを見る -->
+      <h2>預けたしおり</h2>
+      <p class="small">しおりを押すと、裏返ります。</p>
+      <p class="small"><a class="read-link" href="read.php">しおり帳で見る（read.php）</a></p>
+      <p class="error" id="readError" role="alert" hidden>しおりを読み出せませんでした。</p>
+      <div id="calendarView">
+        <div class="month-picker">
+          <button type="button" id="previousMonth">‹ 前の月</button>
+          <h3 id="monthLabel" aria-live="polite"></h3>
+          <button type="button" id="nextMonth">次の月 ›</button>
+        </div>
+        <div class="calendar" id="calendar" aria-labelledby="monthLabel" role="group"></div>
+        <h3 id="dayLabel" hidden></h3>
+        <div class="shelf" id="dayShelf"></div>
+      </div>
+
+      <p class="mode">保存先：データベース</p>
+    </section>
+
+  </div>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

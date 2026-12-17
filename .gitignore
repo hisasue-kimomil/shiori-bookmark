@@ -1,0 +1,4 @@
+/data/*.csv
+/api/db_config.php
+/_src_toitoi/
+/CODEX_*.md
